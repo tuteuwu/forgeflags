@@ -1,5 +1,5 @@
 #include "forgeFlags.h"
-
+#include "decodeFlags.h"
 
 void startFlag(FLAG* flag, char shortFlag, char* longFlag, bool argsEnabled, bool startValue)
 {
@@ -13,6 +13,11 @@ void startFlag(FLAG* flag, char shortFlag, char* longFlag, bool argsEnabled, boo
 void addFlagToList(FLAGS_LIST* list, FLAG* flag)
 {
     list->flags = realloc(list->flags, (list->count + 1) * sizeof(FLAG));
-    list->flags[list->count] = *flag;
+    list->flags[list->count] = flag;
     list->count++;
+}
+
+char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc)
+{
+    return getFlagsFromArgs(args, argc, list, ptrArgc);
 }

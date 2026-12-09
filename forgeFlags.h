@@ -15,12 +15,14 @@ typedef struct
 
 typedef struct
 {
-    FLAG* flags;
+    FLAG** flags;
     size_t count;
 } FLAGS_LIST;
 
 
 void startFlag(FLAG* flag, char shortFlag, char* longFlag, bool argsEnabled, bool startValue);
 void addFlagToList(FLAGS_LIST* list, FLAG* flag);
+
+char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc);
 
 #endif

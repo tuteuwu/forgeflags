@@ -23,5 +23,20 @@ int main(int argc, char *argv[])
 {
 	initFlags();
 
+	argv = analizeArgs(argv, argc, &f_list, &argc);
+	
+	// Tests : 
+
+	printf("Flag l long -> %s\n", f_long.enabled ? "true" : "false" );
+	printf("Flag v verbose -> %s\n", f_verbose.enabled ? "true" : "false" );
+	printf("Flag n name -> %s ; arg = %s\n", f_name.enabled ? "true" : "false", f_name.argument);
+
+	for (int i = 0; i < argc; i++)
+	{
+		printf("Argv[%d] = %s\n", i, argv[i]);
+	}
+
+
+	free(argv);
   	return 0;
 }

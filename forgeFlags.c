@@ -17,7 +17,7 @@ void addFlagToList(FLAGS_LIST* list, FLAG* flag)
     list->count++;
 }
 
-char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc)
+char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc, ERROR_OUT* errorOut)
 {
-    return getFlagsFromArgs(args, argc, list, ptrArgc);
+    return getFlagsFromArgs(args, argc, list, ptrArgc, errorOut);
 }

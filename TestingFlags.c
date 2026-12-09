@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "forgeFlags.h"
 
@@ -22,10 +23,20 @@ void initFlags()
 int main(int argc, char *argv[])
 {
 	initFlags();
-
-	argv = analizeArgs(argv, argc, &f_list, &argc);
+	ERROR_OUT err = {0};
+	argv = analizeArgs(argv, argc, &f_list, &argc, &err);
 	
 	// Tests : 
+
+	if(err.errorType != NO_ERROR)
+	{
+		char* errorText = "Unknown flag";
+		if(err.errorType == NO_ARGUMENT) errorText = "No argument";
+
+		printf("Error at: %s.\n %s\n", err.tokenValue, errorText);
+		free(argv);
+		return 1;
+	}
 
 	printf("Flag l long -> %s\n", f_long.enabled ? "true" : "false" );
 	printf("Flag v verbose -> %s\n", f_verbose.enabled ? "true" : "false" );

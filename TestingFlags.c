@@ -20,7 +20,7 @@ void initFlags()
 	addFlagToList(&f_list, &f_name);
 }
 
-int main(int argc, char *argv[])
+int main(int argc, char** argv)
 {
 	initFlags();
 	ERROR_OUT err = {0};

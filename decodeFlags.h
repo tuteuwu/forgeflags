@@ -3,6 +3,6 @@
 
 #include "forgeFlags.h"
 
-char** getFlagsFromArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc);
+char** getFlagsFromArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc, ERROR_OUT* errorOut);
 
 #endif

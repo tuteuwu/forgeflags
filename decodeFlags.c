@@ -31,30 +31,61 @@ TOKEN* TokenizeArgs(char* args[], int argc)
     return t;
 }
 
-void decodeShortFlag(TOKEN* tokens, int where, FLAGS_LIST* list)
+ERROR_OUT decodeShortFlag(TOKEN* tokens, int where, FLAGS_LIST* list, int t_count)
 {
+    ERROR_OUT out = {
+        .errorType = NO_ERROR,
+        .tokenValue = tokens[where].value,
+    };
+    bool flagFinded = false;
     int findedArgs = 0;
     int count = strlen(tokens[where].value);
+    if(count < 2)
+    {
+        out.errorType = UNKNOWN_FLAG;
+        return out;
+    }
     for (int i = 1; i < count; i++)
     {
+        flagFinded = false;
         for (int j = 0; j < list->count; j++)
         {
             if (list->flags[j]->shortFlag == tokens[where].value[i])
             {
+                flagFinded = true;
                 list->flags[j]->enabled = true;
                 if (list->flags[j]->argEnabled)
                 {
-                    list->flags[j]->argument = tokens[where + 1 + findedArgs].value;
-                    tokens[where + 1 + findedArgs].type = ARGUMENT;
-                    findedArgs++;
+                    if (where + 1 + findedArgs < t_count){
+                        list->flags[j]->argument = tokens[where + 1 + findedArgs].value;
+                        tokens[where + 1 + findedArgs].type = ARGUMENT;
+                        findedArgs++;
+                    } else
+                    {
+                        out.errorType = NO_ARGUMENT;
+                        return out;
+                    }
+                    
                 }
             }
         }
+        if (!flagFinded)
+        {
+            out.errorType = UNKNOWN_FLAG;
+            return out;
+        }
     }
+    
+    return out;
 }
 
-void decodeLongFlag(TOKEN* tokens, int where, FLAGS_LIST* list)
+ERROR_OUT decodeLongFlag(TOKEN* tokens, int where, FLAGS_LIST* list, int t_count)
 {
+    ERROR_OUT out = {
+        .errorType = NO_ERROR,
+        .tokenValue = tokens[where].value,
+    };
+    bool flagFinded = false;
     int t_Length = strlen(tokens[where].value);
     char* tokenString = malloc(
         sizeof(char) *
@@ -69,20 +100,36 @@ void decodeLongFlag(TOKEN* tokens, int where, FLAGS_LIST* list)
     {
         if (strcmp(tokenString, list->flags[i]->longFlag) == 0)
         {
+            flagFinded = true;
             list->flags[i]->enabled = true;
             if (list->flags[i]->argEnabled)
             {
-                list->flags[i]->argument = tokens[where + 1].value;
-                tokens[where + 1].type = ARGUMENT;
+                if (where + 1 < t_count)
+                {
+                    list->flags[i]->argument = tokens[where + 1].value;
+                    tokens[where + 1].type = ARGUMENT;
+                } else
+                {
+                    out.errorType = NO_ARGUMENT;
+                    out.tokenValue = tokens[where].value;
+                    goto DECODE_LONG_FLAG_OUT;
+                }
             }
         }
     }
+    if (!flagFinded) out.errorType = UNKNOWN_FLAG;
+DECODE_LONG_FLAG_OUT:
     free(tokenString);
+    return out;
 }
 
-void analizeTokens(TOKEN* tokens, int count, FLAGS_LIST* list)
+ERROR_OUT analizeTokens(TOKEN* tokens, int count, FLAGS_LIST* list)
 {
-    for (int i = 0; i < count; i++)
+    ERROR_OUT out = {
+        .errorType = NO_ERROR,
+        .tokenValue = NULL,
+    };
+    for (int i = 0; i < count && out.errorType == NO_ERROR; i++)
     {
         if (tokens[i].type != ARGUMENT && tokens[i].type != OTHER )
         {
@@ -90,11 +137,11 @@ void analizeTokens(TOKEN* tokens, int count, FLAGS_LIST* list)
             {
                 if (tokens[i].value[1] == '-')
                 {
-                    decodeLongFlag(tokens, i, list);
+                    out = decodeLongFlag(tokens, i, list, count);
                     tokens[i].type = LONG_FLAG;
                 } else 
                 {
-                    decodeShortFlag(tokens, i, list);
+                    out = decodeShortFlag(tokens, i, list, count);
                     tokens[i].type = SHORT_FLAG;
                 }
             } else
@@ -103,6 +150,7 @@ void analizeTokens(TOKEN* tokens, int count, FLAGS_LIST* list)
             }
         }
     }
+    return out;
 }
 
 TOKEN* getTokensByType(TOKEN* tokens, int count, T_TYPE type, int* coincidences)
@@ -121,12 +169,12 @@ TOKEN* getTokensByType(TOKEN* tokens, int count, T_TYPE type, int* coincidences)
     return buffer;
 }
 
-char** getFlagsFromArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc)
+char** getFlagsFromArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc, ERROR_OUT* errorOut)
 {
     char** out;
     TOKEN* tokens = TokenizeArgs(args, argc);
 
-    analizeTokens(tokens, argc, list);
+    *errorOut = analizeTokens(tokens, argc, list);
     TOKEN* t_others = getTokensByType(tokens, argc, OTHER, ptrArgc);
     out = malloc(*ptrArgc * sizeof(char*));
 

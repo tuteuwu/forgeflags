@@ -4,6 +4,20 @@
 #include <stdlib.h>
 #include <stdbool.h>
 
+typedef enum
+{
+    NO_ERROR,
+    UNKNOWN_FLAG,
+    NO_ARGUMENT,
+} ERROR;
+
+typedef struct
+{
+    ERROR errorType;
+    char* tokenValue;
+} ERROR_OUT;
+
+
 typedef struct
 {
     char shortFlag;
@@ -23,6 +37,6 @@ typedef struct
 void startFlag(FLAG* flag, char shortFlag, char* longFlag, bool argsEnabled, bool startValue);
 void addFlagToList(FLAGS_LIST* list, FLAG* flag);
 
-char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc);
+char** analizeArgs(char* args[], int argc, FLAGS_LIST* list, int* ptrArgc, ERROR_OUT* errorOut);
 
 #endif
